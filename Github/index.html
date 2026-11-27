@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brújula UMA · Asistente de vivienda en CDMX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{--bg:#F5F9FB;--card:#fff;--ink:#22313F;--mute:#6A7B8A;--teal:#4DA89C;--teal-s:#DDF0ED;--sand:#F6C98B;--sand-s:#FDF1DE;--sky:#BBD8F0;--line:#E2EBF0;--bad:#D9806B;--bad-s:#FBE9E4}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:820px;height:100%;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--teal-s),var(--sand-s))}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;border:2px solid var(--teal)}
+header h1{font-size:1.1rem;margin:0}
+header p{margin:0;font-size:.78rem;color:var(--mute)}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;color:var(--ink)}
+.ghost:hover{border-color:var(--teal)}
+.ghost[aria-pressed=true]{background:var(--teal-s);border-color:var(--teal)}
+#msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:11px 14px;border-radius:16px;line-height:1.5;font-size:.95rem;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--teal-s);border-bottom-left-radius:4px}
+.me{align-self:flex-end;background:var(--sand-s);border:1px solid var(--sand);border-bottom-right-radius:4px}
+.res{background:var(--card);border:1px solid var(--line);width:100%;max-width:100%}
+.res h3{margin:0 0 6px;font-size:1rem}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:.82rem}
+.ok{background:var(--teal-s);color:#2C7A70}.mid{background:var(--sand-s);color:#9A6A1E}.no{background:var(--bad-s);color:#A8503C}
+.res ul{margin:8px 0 0;padding-left:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 10px}
+.chips button{border:1px solid var(--sky);background:#EEF6FC;border-radius:99px;padding:6px 12px;font-size:.82rem;color:var(--ink)}
+.chips button:hover{background:var(--sky)}
+.bar{display:flex;gap:8px;align-items:center;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.bar input[type=text]{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;background:var(--bg);color:var(--ink)}
+.ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:1.1rem}
+.ic:hover{border-color:var(--teal)}
+.ic.rec{background:var(--bad-s);border-color:var(--bad)}
+.send{background:var(--teal);border:0;color:#fff}
+#file{display:none}
+#fchip{font-size:.78rem;color:var(--mute);padding:0 18px 6px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+dialog{border:0;border-radius:18px;padding:22px;max-width:440px;width:92%;box-shadow:0 10px 40px rgba(34,49,63,.18);color:var(--ink)}
+dialog::backdrop{background:rgba(34,49,63,.3)}
+dialog h2{margin:0 0 4px;font-size:1.1rem}
+dialog label{display:block;font-size:.82rem;margin-top:12px;font-weight:500}
+dialog input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.act .send{border-radius:10px;padding:9px 16px}
+small{color:var(--mute)}
+.dl{display:inline-block;margin-top:8px;border:1px solid var(--teal);background:var(--card);color:#2C7A70;border-radius:8px;padding:3px 10px;font-size:.78rem}
+.dl:hover{background:var(--teal-s)}
+.dlbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.dlbar span{font-size:.78rem;color:var(--mute)}
+.dlbar .dl{margin-top:0}
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fmts button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:500;color:var(--ink)}
+.fmts button:hover{border-color:var(--teal);background:var(--teal-s)}
+@media print{body.one .m:not(.pick){display:none!important}header,.chips,.bar,#fchip,.dl,.dlbar{display:none!important}body,html{height:auto}.app{height:auto;border:0;max-width:none}#msgs{overflow:visible}}
+@media(max-width:520px){header p{display:none}.m{max-width:94%}}
+@media(prefers-reduced-motion:no-preference){.m{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4DA89C" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 9l2 4-2 4-2-4z" fill="#F6C98B" stroke="#F6C98B"/></svg></div>
+    <div><h1>Brújula UMA</h1><p>Tu guía sobre vivienda y créditos en la CDMX</p></div>
+    <span class="sp"></span>
+    <button class="ghost" id="calcBtn">Calculadora</button>
+    <button class="ghost" id="dlChat" title="Guardar la conversación">Guardar chat</button>
+    <button class="ghost" id="ttsBtn" aria-pressed="false" title="Leer respuestas en voz alta">Voz: no</button>
+  </header>
+
+  <div id="msgs" aria-live="polite"></div>
+
+  <div class="chips" id="chips">
+    <button>¿Qué es la UMA?</button>
+    <button>¿Cómo funciona un crédito en UMA?</button>
+    <button>¿Qué hallazgos tiene nuestro proyecto?</button>
+    <button>¿Quién cuenta como ingreso vulnerable?</button>
+    <button>Hazme una gráfica del torneo de modelos</button>
+  </div>
+  <div id="fchip"></div>
+
+  <div class="bar">
+    <label class="ic" for="file" title="Subir archivo (txt, csv, json, md)" tabindex="0">📎</label>
+    <input type="file" id="file" accept=".txt,.csv,.json,.md">
+    <button class="ic" id="mic" title="Hablar" aria-label="Preguntar con voz">🎤</button>
+    <input type="text" id="inp" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Tu pregunta">
+    <button class="ic send" id="send" aria-label="Enviar">➤</button>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <h2>Calculadora de vivienda</h2>
+  <small>Estimación orientativa para saber si vas a tiempo.</small>
+  <label>Ingreso mensual (MXN)<input id="c_ing" type="number" min="0" placeholder="Ej. 18000"></label>
+  <div class="row">
+    <div><label>Edad<input id="c_edad" type="number" min="18" max="80" placeholder="Ej. 32"></label></div>
+    <div><label>Plazo deseado (años)<input id="c_plazo" type="number" min="5" max="30" value="20"></label></div>
+  </div>
+  <label>Precio de la vivienda (MXN)<input id="c_precio" type="number" min="0" placeholder="Ej. 1800000"></label>
+  <label>Ahorro para enganche (MXN)<input id="c_ahorro" type="number" min="0" value="0"></label>
+  <div class="act"><button class="ghost" id="cCancel">Cerrar</button><button class="send" id="cGo">Calcular</button></div>
+</dialog>
+
+<dialog id="saveDlg">
+  <h2>Guardar conversación</h2>
+  <small>Elige el formato que te sea más útil.</small>
+  <div class="fmts">
+    <button data-f="txt">Texto (.txt)</button>
+    <button data-f="word">Word (.doc)</button>
+    <button data-f="excel">Excel (.csv)</button>
+    <button data-f="pdf">PDF</button>
+  </div>
+  <div class="act"><button class="ghost" id="sClose">Cerrar</button></div>
+</dialog>
+
+<script>
+/* ====== AJUSTES (verifícalos antes de presentar) ====== */
+const CFG = {
+  BOT: "Brújula UMA",
+  UMA_DIARIA: 117.31,      // Valor UMA diaria 2026 (INEGI). Confirma que sea el vigente.
+  TASA_ANUAL: 0.105,       // Tasa de interés supuesta para la estimación
+  PCT_PAGO: 0.30,          // Máximo de ingreso que conviene destinar a la mensualidad
+  EDAD_MAX: 65             // Edad máxima supuesta al terminar de pagar
+};
+const UMA_MES = CFG.UMA_DIARIA * 30.4;
+const PROYECTO = `Proyecto: "Ciencia de datos para la gestión del riesgo en carteras hipotecarias indexadas a UMAs", Universidad Nacional Rosario Castellanos, grupo 801. Es un prototipo académico de apoyo a la gestión del riesgo crediticio. No aprueba ni niega créditos: toda reestructuración requiere revisión humana.
+Contexto 2026: UMA = $117.31 diaria y $3,566.22 mensual; salario mínimo diario $315.04 (brecha SM/UMA de 2.69 veces). La desvinculación entre el crecimiento del salario mínimo y la actualización inflacionaria de la UMA presiona a los acreditados de INVI, INFONAVIT y FOVISSSTE.
+Datos: registros históricos de financiamiento de vivienda en la CDMX (2022 a 2026), depurados. Indicadores: ingreso vulnerable (hasta 2.6 UMA al mes), adulto mayor (60 años o más), monto promedio por acción en UMA y brecha SM/UMA.
+Torneo de 5 modelos (misma partición de prueba): Regresión Logística AUC-ROC 0.8645, recall 0.3916, F1 0.4902, entrena en 0.821 s. Random Forest secuencial AUC 0.8844, F1 0.4999, 7.627 s. Random Forest paralelo (8 hilos) 2.532 s, aceleración 3.01x. Extra Trees paralelo AUC 0.8713, F1 0.4632, 3.131 s. HistGradientBoosting (ganador) AUC 0.889, recall 0.4313, F1 0.52, 5.544 s, 236,330 registros por segundo: evalúa más de 917,000 créditos en 3.88 s.
+Red neuronal MLP (3 clases: seguimiento, apoyo parcial, reestructuración): 51 variables de entrada, capas 128-64-32-3, 17,091 parámetros. Con costo de falta 2.0: exactitud 84.2% en prueba (N = 21,848), F1-macro 0.809, recall de reestructuración 0.838, sin errores extremos. 11.1% recibió apoyo de más y 4.7% de menos. Redujo 47% los casos con menos apoyo del debido (1,904 a 1,009) a cambio de 2.1 puntos de exactitud.
+Explicabilidad (TreeSHAP): suben el riesgo el ingreso vulnerable (hasta +2.79 log-odds), ser adulto mayor (+2.13) y la brecha histórica SM/UMA con carga en UMAs por acción (+0.68). Reducen el riesgo una brecha SM/UMA amplia (cerca de -0.8) y los créditos regulados por la CNBV.
+Caso de negocio a 5 años: inversión inicial $2,400,000 MXN; beneficio bruto año 1 $3,000,000; costo operativo año 1 $1,350,000; flujo neto acumulado año 5 $6,864,858; punto de equilibrio 1.43 años (17.2 meses); ROI simple 70.7% (11.3% anualizado). Recomendación: invertir por etapas, con piloto.
+Seguridad: datos anonimizados (sin nombres, CURP ni domicilios), entrenamiento 75% y prueba 25%, supervisión humana obligatoria, marco NIST AI RMF 1.0.
+Tablero previsto: indicadores por alcaldía, seguimiento de la brecha SM/UMA y simulador de reestructuración (conversión de UMA a pesos con quita solidaria).`;
+const SYS = `Eres ${CFG.BOT}, un asistente de un proyecto sobre el dilema de la vivienda en la Ciudad de México y los créditos en UMA. Habla en español claro y sencillo, sin tecnicismos; si usas un término técnico, explícalo en una frase. Responde breve y con pasos concretos. Eres informativo, no das asesoría financiera ni legal oficial: recomienda confirmar con Infonavit, Fovissste o una institución financiera. Si no sabes algo, dilo.`;
+
+const $ = id => document.getElementById(id);
+const msgs = $("msgs"), inp = $("inp");
+let hist = [], fileCtx = "", calcCtx = "", speak = false;
+const money = n => "$" + Math.round(n).toLocaleString("es-MX");
+
+/* ====== Mensajes ====== */
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function add(cls, html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+
+/* ====== Descargas ====== */
+function download(name, text, type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:(type||"text/plain")+";charset=utf-8"}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const PAL=["#4DA89C","#F6C98B","#8FBBE0","#E5A190","#A9CFA4"];
+const CHART_RE=/gr[aá]fic[ao]s?|diagrama de barras|chart/i;
+const CHART_INSTR=`
+
+El usuario pide una gráfica. Responde SOLO con JSON válido, sin texto extra ni comillas invertidas, con esta forma: {"titulo":"","tipo":"barras" o "linea","unidad":"","etiquetas":[],"valores":[],"nota":"una frase sencilla que explique la gráfica"}. Usa los datos del archivo o de la calculadora si existen. Si usas cifras generales o aproximadas, dilo en "nota".`;
+
+function printOne(el){
+  document.body.classList.add("one"); el.classList.add("pick");
+  setTimeout(()=>window.print(),100);
+}
+window.addEventListener("afterprint",()=>{
+  document.body.classList.remove("one");
+  document.querySelectorAll(".pick").forEach(x=>x.classList.remove("pick"));
+});
+
+function saveAs(fmt,i){
+  const f="brujula-uma-"+new Date().toISOString().slice(0,10);
+  if(fmt==="txt") download(f+".txt",CFG.BOT+"\n"+new Date().toLocaleString("es-MX")+"\n\n"+i.text);
+  else if(fmt==="word"){
+    const h="<html><head><meta charset='utf-8'></head><body style='font-family:Calibri,Arial'><h2>"+CFG.BOT+"</h2><p>"+esc(i.text).replace(/\n/g,"<br>")+"</p><\/body></html>";
+    download(f+".doc",h,"application/msword");
+  }
+  else if(fmt==="excel"){
+    const rows=i.rows||i.text.split("\n").filter(Boolean).map(x=>[x]);
+    download(f+".csv",rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"),"text/csv");
+  }
+  else if(fmt==="pdf"){ i.el?printOne(i.el):setTimeout(()=>window.print(),150); }
+}
+
+function addDl(el,text,rows,canvas){
+  const bar=document.createElement("div"); bar.className="dlbar";
+  const lab=document.createElement("span"); lab.textContent="Guardar:"; bar.appendChild(lab);
+  const info={text,rows,el};
+  const mk=(t,fn)=>{const b=document.createElement("button");b.className="dl";b.textContent=t;b.onclick=fn;bar.appendChild(b)};
+  mk("Texto",()=>saveAs("txt",info));
+  mk("Word",()=>saveAs("word",info));
+  mk("Excel",()=>saveAs("excel",info));
+  mk("PDF",()=>saveAs("pdf",info));
+  if(canvas) mk("Imagen",()=>{const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="brujula-uma-grafica.png";a.click()});
+  el.appendChild(bar);
+}
+
+function chatInfo(){
+  const rows=[["Quién","Mensaje"]];
+  const lines=[...msgs.querySelectorAll(".m")].map(m=>{
+    const c=m.cloneNode(true);
+    c.querySelectorAll(".dlbar,canvas").forEach(x=>x.remove());
+    c.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));
+    const who=m.classList.contains("me")?"Tú":CFG.BOT, t=c.textContent.trim();
+    rows.push([who,t]); return who+": "+t;
+  });
+  return {text:lines.join("\n\n"),rows};
+}
+$("dlChat").onclick=()=>$("saveDlg").showModal();
+$("sClose").onclick=()=>$("saveDlg").close();
+$("saveDlg").addEventListener("click",e=>{const f=e.target.dataset.f;if(!f)return;$("saveDlg").close();saveAs(f,chatInfo())});
+
+/* ====== Gráficas (se dibujan sin librerías externas) ====== */
+function parseSpec(t){
+  try{
+    const m=t.match(/\{[\s\S]*\}/); if(!m) return null;
+    const o=JSON.parse(m[0]);
+    if(!Array.isArray(o.etiquetas)||!Array.isArray(o.valores)||!o.valores.length||o.etiquetas.length!==o.valores.length||o.valores.some(v=>!isFinite(+v))) return null;
+    o.valores=o.valores.map(Number); return o;
+  }catch(e){return null}
+}
+function drawChart(spec){
+  const c=document.createElement("canvas"),W=560,H=300,d=window.devicePixelRatio||1;
+  c.width=W*d; c.height=H*d;
+  c.style.cssText="width:100%;max-width:560px;height:auto;background:#fff;border-radius:12px;margin-top:6px";
+  const x=c.getContext("2d"); x.scale(d,d); x.fillStyle="#fff"; x.fillRect(0,0,W,H);
+  const L=spec.etiquetas.map(String), V=spec.valores, max=Math.max(...V,1)*1.15;
+  const l=70,r=20,t=46,b=56,pw=W-l-r,ph=H-t-b;
+  x.fillStyle="#22313F"; x.font="700 15px sans-serif"; x.textAlign="left"; x.fillText(spec.titulo||"Gráfica",l,26);
+  x.font="11px sans-serif"; x.strokeStyle="#E2EBF0"; x.lineWidth=1; x.fillStyle="#6A7B8A"; x.textAlign="right";
+  for(let i=0;i<=4;i++){const y=t+ph-ph*i/4;x.beginPath();x.moveTo(l,y);x.lineTo(W-r,y);x.stroke();x.fillText(Math.round(max*i/4).toLocaleString("es-MX"),l-6,y+4)}
+  const step=pw/L.length, pts=V.map((v,i)=>[l+step*i+step/2,t+ph-ph*v/max]);
+  if(spec.tipo==="linea"){
+    x.strokeStyle=PAL[0]; x.lineWidth=3; x.beginPath();
+    pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke();
+    pts.forEach(p=>{x.fillStyle=PAL[0];x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill()});
+  }else pts.forEach((p,i)=>{x.fillStyle=PAL[i%PAL.length];const w=Math.min(step*.6,70);x.fillRect(p[0]-w/2,p[1],w,t+ph-p[1])});
+  x.fillStyle="#22313F"; x.textAlign="center";
+  pts.forEach((p,i)=>{x.fillText(V[i].toLocaleString("es-MX"),p[0],p[1]-6);const s=L[i].length>16?L[i].slice(0,15)+"…":L[i];x.fillText(s,p[0],H-b+18)});
+  if(spec.unidad){x.fillStyle="#6A7B8A";x.textAlign="left";x.fillText(spec.unidad,l,H-10)}
+  return c;
+}
+function addChart(spec){
+  const box=add("bot res","<h3>"+esc(spec.titulo||"Gráfica")+"</h3>"+(spec.nota?"<p>"+esc(spec.nota)+"</p>":""));
+  const c=drawChart(spec); box.appendChild(c);
+  const rows=[["Concepto",spec.unidad||"Valor"],...spec.etiquetas.map((e,i)=>[e,spec.valores[i]])];
+  addDl(box,(spec.titulo||"Gráfica")+"\n"+(spec.nota||"")+"\n\n"+rows.slice(1).map(r=>r[0]+": "+r[1]).join("\n"),rows,c);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+add("bot", "Hola, soy <b>Brújula UMA</b>. Puedo explicarte cómo funcionan los créditos en UMA, contarte los hallazgos de nuestro proyecto sobre riesgo hipotecario en la CDMX y calcular si vas a tiempo para comprar. Escríbeme, háblame con el micrófono o sube un archivo.");
+
+/* ====== IA gratuita (Puter.js: sin clave de API) ====== */
+async function askAI(text, chart){
+  if(typeof puter==="undefined") throw new Error("El servicio de IA (Puter) no cargó");
+  const ctx = [calcCtx && "Resultado de la calculadora del usuario: "+calcCtx, fileCtx && "Contenido del archivo que subió el usuario:\n"+fileCtx].filter(Boolean).join("\n\n");
+  const messages = [{role:"system",content:SYS+"\n\nINFORMACIÓN DEL PROYECTO (úsala cuando pregunten por el proyecto y no inventes cifras que no estén aquí; aclara que son resultados del proyecto del equipo):\n"+PROYECTO+(chart?CHART_INSTR:"")+(ctx?"\n\n"+ctx:"")}, ...hist.slice(-8), {role:"user",content:text}];
+  let r;
+  try{ r = await puter.ai.chat(messages); }
+  catch(e1){
+    const flat = messages.map(m=>(m.role==="system"?"":(m.role==="user"?"Usuario: ":"Asistente: "))+m.content).join("\n\n");
+    r = await puter.ai.chat(flat, {model:"gpt-4o-mini"});
+  }
+  let out = r?.message?.content ?? r;
+  if(Array.isArray(out)) out = out.map(p=>p.text||"").join("");
+  return String(out);
+}
+
+async function send(text){
+  text = (text||inp.value).trim(); if(!text) return;
+  inp.value=""; $("chips").style.display="none";
+  add("me", esc(text));
+  const wait = add("bot","Pensando…");
+  try{
+    // Inicia sesión en Puter dentro del clic para que el navegador no bloquee la ventana emergente
+    if(typeof puter!=="undefined" && puter.auth && !puter.auth.isSignedIn()) await puter.auth.signIn();
+    const wantChart = CHART_RE.test(text);
+    const ans = await askAI(text, wantChart);
+    const spec = wantChart ? parseSpec(ans) : null;
+    if(spec){
+      wait.remove(); addChart(spec);
+      hist.push({role:"user",content:text},{role:"assistant",content:"[Mostré la gráfica: "+(spec.titulo||"")+"]"});
+      say(spec.nota||spec.titulo||"");
+    }else if(wantChart){
+      wait.innerHTML="No pude armar la gráfica con esos datos. Dime las cifras que quieres comparar, usa la <b>Calculadora</b> o sube un archivo CSV.";
+    }else{
+      wait.innerHTML = md(ans); addDl(wait, ans);
+      hist.push({role:"user",content:text},{role:"assistant",content:ans});
+      say(ans);
+    }
+  }catch(e){
+    console.error("IA:",e);
+    const d=(e&&(e.message||(e.error&&e.error.message)||e.error||e.msg))||String(e);
+    const det=esc(typeof d==="string"?d:JSON.stringify(d));
+    wait.innerHTML = (typeof puter==="undefined"
+      ? "No cargó el servicio de IA (Puter). Puede deberse a un bloqueador de anuncios, un antivirus o una red que lo bloquea. Desactívalo para esta página y recarga."
+      : "No pude obtener respuesta de la IA. Si apareció una ventana de Puter para iniciar sesión, permítela (también las ventanas emergentes) y vuelve a intentar. Abre la página con Live Server (localhost).")
+      + "<br><small>Detalle técnico: "+det+"</small>";
+  }
+}
+$("send").onclick=()=>send();
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+$("chips").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")send(e.target.textContent)});
+
+/* ====== Archivos ====== */
+$("file").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{fileCtx=String(rd.result).slice(0,6000);$("fchip").textContent="Archivo cargado: "+f.name+" (puedes preguntarme sobre él)";add("bot","Recibí <b>"+esc(f.name)+"</b>. Pregúntame lo que quieras sobre su contenido.")};
+  rd.readAsText(f);
+});
+$("file").nextElementSibling; document.querySelector('label[for=file]').addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+
+/* ====== Voz: entrada y salida (gratis, del navegador) ====== */
+const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, listening=false, recording=false, useFB=!SR, mr=null, chunks=[];
+const micMsg=t=>add("bot",t);
+const micOff=()=>$("mic").classList.remove("rec");
+
+/* Plan B: graba el audio y lo convierte a texto con Puter (sirve en Firefox y cuando falla el dictado del navegador) */
+async function recordFallback(){
+  if(recording&&mr){mr.stop();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mr=new MediaRecorder(stream); chunks=[];
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      recording=false; micOff();
+      const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
+      const w=add("bot","Escuchando tu audio…");
+      try{
+        const r=await puter.ai.speech2txt(new File([blob],"voz.webm",{type:blob.type}));
+        const t=(typeof r==="string"?r:(r&&(r.text||r.transcript))||"").trim();
+        w.remove();
+        if(t) send(t); else micMsg("No pude entender el audio. Inténtalo de nuevo, hablando cerca del micrófono.");
+      }catch(e){w.remove();micMsg("No pude convertir tu voz a texto. Puedes escribir tu pregunta o intentarlo otra vez.")}
+    };
+    mr.start(); recording=true; $("mic").classList.add("rec");
+    micMsg("Grabando… toca 🎤 otra vez cuando termines de hablar.");
+  }catch(e){
+    micOff();
+    micMsg("No tengo acceso al micrófono. Toca el candado junto a la dirección de la página y permite el micrófono. Abre la página con Live Server (localhost) o desde internet con https; no funciona abriendo el archivo directo ni en el navegador interno de Visual Studio.");
+  }
+}
+
+if(SR){
+  rec=new SR(); rec.lang="es-MX"; rec.interimResults=false;
+  rec.onresult=e=>{send(e.results[0][0].transcript)};
+  rec.onend=()=>{listening=false; if(!recording) micOff()};
+  rec.onerror=e=>{
+    listening=false; micOff();
+    if(e.error==="no-speech") micMsg("No te escuché. Toca 🎤 e inténtalo de nuevo.");
+    else if(e.error!=="aborted"){useFB=true; recordFallback()}
+  };
+}
+$("mic").onclick=()=>{
+  if(recording) return mr.stop();
+  if(useFB) return recordFallback();
+  if(listening){rec.stop();return}
+  try{rec.start(); listening=true; $("mic").classList.add("rec")}
+  catch(e){useFB=true; recordFallback()}
+};
+function say(t){
+  if(!speak||!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[*#_`]/g,"")); u.lang="es-MX"; u.rate=1;
+  speechSynthesis.speak(u);
+}
+$("ttsBtn").onclick=function(){speak=!speak;this.setAttribute("aria-pressed",speak);this.textContent="Voz: "+(speak?"sí":"no");if(!speak)speechSynthesis.cancel()};
+
+/* ====== Calculadora ====== */
+$("calcBtn").onclick=()=>$("dlg").showModal();
+$("cCancel").onclick=()=>$("dlg").close();
+$("cGo").onclick=()=>{
+  const ing=+$("c_ing").value, edad=+$("c_edad").value, plazo=+$("c_plazo").value||20, precio=+$("c_precio").value, ahorro=+$("c_ahorro").value||0;
+  if(!ing||!edad||!precio){alert("Completa ingreso, edad y precio de la vivienda.");return}
+  $("dlg").close();
+  const r=CFG.TASA_ANUAL/12, n=plazo*12, f=(1-Math.pow(1+r,-n))/r;
+  const pagoMax=ing*CFG.PCT_PAGO, credito=pagoMax*f, capacidad=credito+ahorro;
+  const falta=Math.max(0,precio-capacidad);
+  const ingNecesario=((precio-ahorro)/f)/CFG.PCT_PAGO;
+  const plazoMax=CFG.EDAD_MAX-edad, enTiempo=edad+plazo<=CFG.EDAD_MAX;
+  const umas=ing/UMA_MES;
+  const rango = umas<=2.6?"hasta 2.6 UMA":umas<4?"2.6 a 4 UMA":umas<6?"4 a 6 UMA":umas<10?"6 a 10 UMA":"más de 10 UMA";
+  let cls="no", txt="Aún te falta";
+  if(capacidad>=precio&&enTiempo){cls="ok";txt="Vas a tiempo"}
+  else if(capacidad>=precio*0.8&&plazoMax>=10){cls="mid";txt="Estás cerca"}
+  const li=[];
+  li.push("Tu ingreso equivale a <b>"+umas.toFixed(1)+" UMA al mes</b> (rango: "+rango+").");
+  if(umas<=2.6) li.push("Según el criterio del proyecto, tu ingreso está en el grupo de <b>ingreso vulnerable</b> (hasta 2.6 UMA al mes): conviene revisar opciones de apoyo o reestructuración.");
+  if(edad>=60) li.push("Tienes 60 años o más, grupo que el proyecto marca como de <b>atención prioritaria</b>.");
+  li.push("Mensualidad cómoda: <b>"+money(pagoMax)+"</b> (30% de tu ingreso).");
+  li.push("Con eso podrías pagar un crédito de unos <b>"+money(credito)+"</b>; sumando tu ahorro, una vivienda de hasta <b>"+money(capacidad)+"</b>.");
+  if(falta>0) li.push("Te faltan aproximadamente <b>"+money(falta)+"</b>, o llegar a un ingreso de <b>"+money(ingNecesario)+"</b> al mes.");
+  if(!enTiempo) li.push("Con "+plazo+" años terminarías de pagar a los "+(edad+plazo)+". Un plazo de hasta <b>"+Math.max(plazoMax,0)+" años</b> encaja mejor con tu edad.");
+  const html='<h3>Tu resultado</h3><span class="tag '+cls+'">'+txt+'</span><ul>'+li.map(x=>"<li>"+x+"</li>").join("")+'</ul><p><small>Estimación orientativa con tasa de '+(CFG.TASA_ANUAL*100).toFixed(1)+'% anual y UMA de '+money(CFG.UMA_DIARIA)+' diaria. Confirma tu caso con Infonavit, Fovissste o tu banco.</small></p>';
+  const box=add("bot res",html);
+  const spec={titulo:"Tu vivienda frente a tu alcance",tipo:"barras",unidad:"Pesos MXN",etiquetas:["Precio de la vivienda","Tu alcance total","Crédito posible","Tu ahorro"],valores:[precio,capacidad,credito,ahorro].map(Math.round),nota:"Si la barra de “Tu alcance total” llega a la del precio, vas por buen camino."};
+  const rows=[["Concepto","Valor"],["Veredicto",txt],["Ingreso mensual",ing],["UMA al mes",umas.toFixed(1)],["Rango",rango],["Mensualidad cómoda",Math.round(pagoMax)],["Crédito posible",Math.round(credito)],["Alcance total",Math.round(capacidad)],["Precio de la vivienda",precio],["Faltante",Math.round(falta)]];
+  addDl(box,"RESULTADO: "+txt+"\n\n"+li.map(x=>"- "+x.replace(/<[^>]+>/g,"")).join("\n")+"\n\nEstimación orientativa; confirma tu caso con Infonavit, Fovissste o tu banco.",rows);
+  const g=document.createElement("button"); g.className="dl"; g.textContent="Ver gráfica"; g.onclick=()=>addChart(spec);
+  box.querySelector(".dlbar").appendChild(g);
+  calcCtx=`ingreso ${money(ing)}/mes (${umas.toFixed(1)} UMA, ${rango}), edad ${edad}, plazo ${plazo} años, vivienda ${money(precio)}, ahorro ${money(ahorro)}. Veredicto: ${txt}. Falta: ${money(falta)}.`;
+  say("Tu resultado: "+txt+". Tu ingreso equivale a "+umas.toFixed(1)+" UMA al mes.");
+};
+</script>
+</body>
+</html>
